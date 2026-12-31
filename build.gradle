@@ -19,12 +19,6 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${loader_version}"
 }
 
-loom {
-    mixin {
-        defaultRefmapName = "survivaldiscipline.refmap.json"
-    }
-}
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
