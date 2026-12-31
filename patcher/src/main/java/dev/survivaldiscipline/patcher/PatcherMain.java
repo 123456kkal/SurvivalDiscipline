@@ -60,7 +60,7 @@ public final class PatcherMain {
             if (!foundClass) throw new IllegalStateException("Target class not found: " + targetClass);
             if (!patched) throw new IllegalStateException("Target method not found or already patched: " + targetMethod);
             if (!guardPresent) {
-                try (InputStream in = PatcherMain.class.getResourceAsStream("/runtime/CreativeModeGuard.class")) {
+                try (InputStream in = PatcherMain.class.getResourceAsStream("/dev/survivaldiscipline/runtime/CreativeModeGuard.class")) {
                     if (in == null) throw new FileNotFoundException("Bundled runtime/CreativeModeGuard.class missing");
                     JarEntry ge = new JarEntry(GUARD + ".class");
                     out.putNextEntry(ge); out.write(in.readAllBytes()); out.closeEntry();
