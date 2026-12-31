@@ -1,4 +1,4 @@
-name: Build Survival Discipline
+name: Build Survival Discipline Fabric Mod
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build patcher JAR
+    name: Build Fabric mod JAR
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -21,19 +21,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-
-      - name: Show Java version
-        run: java -version
+          cache: gradle
 
       - name: Build with Gradle
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean build
 
-      - name: Upload patcher JAR
+      - name: Verify Fabric mod metadata
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -name 'survival-discipline-*.jar' ! -name '*-sources.jar' | head -n 1)
+          test -n "$JAR"
+          jar tf "$JAR" | grep -q '^fabric.mod.json$'
+          jar tf "$JAR" | grep -q '^survivaldiscipline.mixins.json$'
+          echo "Verified Fabric mod: $JAR"
+
+      - name: Upload Fabric mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SurvivalDiscipline-patcher
-          path: patcher/build/libs/*.jar
+          name: SurvivalDiscipline-Fabric-26.4
+          path: build/libs/survival-discipline-*.jar
           if-no-files-found: error
           retention-days: 14
