@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.survivaldiscipline.mixin",
   "compatibilityLevel": "JAVA_25",
+  "refmap": "survivaldiscipline.refmap.json",
   "client": [
     "ServerPlayerMixin",
     "MinecraftServerMixin"
