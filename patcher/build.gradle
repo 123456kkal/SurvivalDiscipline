@@ -10,6 +10,12 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }
 }
 
+sourceSets {
+    main {
+        java { srcDir 'src/main/resources/runtime' }
+    }
+}
+
 repositories { mavenCentral() }
 
 dependencies {
