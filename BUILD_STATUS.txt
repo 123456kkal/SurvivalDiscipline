@@ -1,1 +1,0 @@
-Source project generated. No Gradle build or Minecraft runtime test was executed in this environment. Target class/method signatures must be confirmed against the exact Minecraft 26.4 client JAR before patching.
