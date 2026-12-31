@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "survival_discipline",
+  "version": "${version}",
+  "name": "Survival Discipline",
+  "description": "Deletes the current singleplayer world after a successful switch to Creative mode.",
+  "authors": ["123456kkal"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    {
+      "config": "survivaldiscipline.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25"
+  }
+}
