@@ -1,0 +1,39 @@
+name: Build Survival Discipline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build patcher JAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Show Java version
+        run: java -version
+
+      - name: Build with Gradle
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon clean build
+
+      - name: Upload patcher JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SurvivalDiscipline-patcher
+          path: patcher/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
