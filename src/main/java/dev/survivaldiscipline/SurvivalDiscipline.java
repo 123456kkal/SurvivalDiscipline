@@ -2,6 +2,7 @@ package dev.survivaldiscipline;
 
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +19,35 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class SurvivalDiscipline {
     private static final Logger LOGGER = LoggerFactory.getLogger("SurvivalDiscipline");
+    private static final Set<Path> ELIGIBLE_WORLDS = ConcurrentHashMap.newKeySet();
     private static final Set<Path> WORLDS_TO_DELETE = ConcurrentHashMap.newKeySet();
 
     private SurvivalDiscipline() {
+    }
+
+    /**
+     * Snapshot the world's configured default mode after level data has loaded.
+     * A world whose original default mode is Creative is permanently exempt for
+     * this server session, even if the player later switches away and back.
+     */
+    public static void captureInitialWorldMode(MinecraftServer server) {
+        if (!(server instanceof IntegratedServer)) {
+            return;
+        }
+
+        Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        if (!isValidWorldDirectory(world)) {
+            LOGGER.warn("未能验证单人世界目录，暂不启用创造模式惩罚：{}", world);
+            return;
+        }
+
+        if (server.getDefaultGameType() == GameType.CREATIVE) {
+            ELIGIBLE_WORLDS.remove(world);
+            LOGGER.info("当前世界初始默认模式为创造，已永久豁免本次运行中的创造模式检测：{}", world);
+        } else {
+            ELIGIBLE_WORLDS.add(world);
+            LOGGER.info("当前世界初始默认模式不是创造，已启用创造模式检测：{}", world);
+        }
     }
 
     /**
@@ -33,15 +60,17 @@ public final class SurvivalDiscipline {
         }
 
         Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        if (!ELIGIBLE_WORLDS.contains(world)) {
+            return;
+        }
+
         if (!isValidWorldDirectory(world)) {
             LOGGER.error("拒绝删除：当前世界路径未通过安全检查：{}", world);
             return;
         }
 
         if (WORLDS_TO_DELETE.add(world)) {
-            LOGGER.error("检测到单人世界切换到创造模式。世界将在服务器正常关闭后永久删除：{}", world);
-            // Ask the integrated server to stop cleanly. The deletion itself is
-            // deferred until runServer has returned and world files are closed.
+            LOGGER.error("检测到符合条件的单人世界切换到创造模式。世界将在服务器正常关闭后永久删除：{}", world);
             server.halt(false);
         }
     }
@@ -84,6 +113,8 @@ public final class SurvivalDiscipline {
             LOGGER.error("Survival Discipline：当前单人世界存档已永久删除：{}", world);
         } catch (IOException exception) {
             LOGGER.error("删除单人世界存档失败：{}", world, exception);
+        } finally {
+            ELIGIBLE_WORLDS.remove(world);
         }
     }
 
