@@ -9,6 +9,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin {
+    @Inject(method = "loadLevel", at = @At("RETURN"), require = 1)
+    private void survivaldiscipline$captureInitialWorldMode(CallbackInfo ci) {
+        SurvivalDiscipline.captureInitialWorldMode((MinecraftServer) (Object) this);
+    }
+
     @Inject(method = "runServer", at = @At("RETURN"), require = 1)
     private void survivaldiscipline$deleteWorldAfterShutdown(CallbackInfo ci) {
         SurvivalDiscipline.deleteFlaggedWorldAfterShutdown((MinecraftServer) (Object) this);
