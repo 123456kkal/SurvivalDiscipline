@@ -13,9 +13,10 @@
 ## 安装
 
 1. 使用 Minecraft 26.4 和 Fabric Loader 0.20.1。
-2. 安装 Fabric API（本模组本身不依赖 Fabric API）。
-3. 将构建产物 `survival-discipline-1.0.0.jar` 放入游戏的 `mods` 目录。
-4. 删除旧的 `SurvivalDiscipline-patcher` JAR；它是旧版注入器，不是本模组。
+2. 将构建产物 `survival-discipline-1.0.0.jar` 放入游戏的 `mods` 目录。
+3. 删除旧的 `SurvivalDiscipline-patcher` JAR；它是旧版注入器，不是真正的 Fabric 模组。
+
+本模组不依赖 Fabric API。
 
 ## 极其重要：永久删除行为
 
@@ -37,4 +38,4 @@
 
 ## 实现说明
 
-Mixin 在 `ServerPlayer#setGameMode(GameType)` 成功设置为 `CREATIVE` 时标记当前集成世界；`MinecraftServer#runServer` 返回时执行存档目录清理。路径必须是有效世界目录且包含 `level.dat`，不会按猜测路径删除目录。
+Mixin 在 `ServerPlayer#setGameMode(GameType)` 成功设置为 `CREATIVE` 时标记当前集成世界并请求正常停止；`MinecraftServer#runServer` 返回时执行存档目录清理。路径必须是有效世界目录且包含 `level.dat`，不会按猜测路径删除目录。
